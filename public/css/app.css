@@ -348,8 +348,9 @@ html[data-theme=noir] .fcard{border-radius:20px}
 
 /* ---------- خيارات الطبق (الحجم/الصوص/الزيادات) ---------- */
 .optgrp{display:flex;flex-direction:column;gap:8px}
-.optgrp-t{font-size:14px;font-weight:800}
-.optgrp-t small{font-weight:500;color:var(--mut);font-size:12px;margin-inline-start:6px}
+.optgrp-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.optgrp-t b{font-size:14px;font-weight:800}
+.optgrp-t small{font-weight:600;color:var(--mut);font-size:12px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill-opt{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;cursor:pointer}
 .pill-opt[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}

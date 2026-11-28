@@ -387,12 +387,12 @@ function openSheet(d) {
   const upd = () => { qtyEl.textContent = n; addBtn.textContent = 'أضف إلى الطلب' + (S.showPrices ? ' · ' + money(unit() * n) : ''); };
   const optEls = groups.map(g => {
     if (g.type === 'one') return h('div', { class: 'optgrp' },
-      h('div', { class: 'optgrp-t' }, g.name, h('small', {}, 'اختر واحداً')),
+      h('div', { class: 'optgrp-t' }, h('small', {}, 'اختر واحداً'), h('b', {}, g.name)),
       h('div', { class: 'pills' }, g.choices.map(c => h('button', { type: 'button', class: 'pill-opt', 'data-val': c.id, 'aria-pressed': String(sel[g.id] === c.id),
         onclick: e => { sel[g.id] = c.id; e.currentTarget.parentElement.querySelectorAll('.pill-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === sel[g.id]))); upd(); } },
         c.name + (c.price ? ' · +' + money(c.price) : '')))));
     return h('div', { class: 'optgrp' },
-      h('div', { class: 'optgrp-t' }, g.name, h('small', {}, 'اختياري')),
+      h('div', { class: 'optgrp-t' }, h('small', {}, 'اختياري'), h('b', {}, g.name)),
       h('div', { class: 'checks' }, g.choices.map(c => h('button', { type: 'button', class: 'check-opt', 'aria-pressed': String(sel[g.id].includes(c.id)),
         onclick: e => { const arr = sel[g.id]; const i = arr.indexOf(c.id); if (i < 0) arr.push(c.id); else arr.splice(i, 1); e.currentTarget.setAttribute('aria-pressed', String(arr.includes(c.id))); upd(); } },
         h('span', { class: 'bx', 'aria-hidden': 'true' }), c.name + (c.price ? ' · +' + money(c.price) : '')))));
