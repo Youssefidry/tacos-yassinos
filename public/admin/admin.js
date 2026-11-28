@@ -581,7 +581,7 @@ function upload(file) {
 
 /* ---------- categories ---------- */
 function vCategories() {
-  const nn = h('input', { class: 'input', placeholder: 'اسم الفئة الجديدة', 'aria-label': 'اسم الفئة الجديدة', maxlength: '60', style: 'max-width:320px' });
+  const nn = h('input', { class: 'input', placeholder: 'اسم فئة جديدة…', 'aria-label': 'اسم الفئة الجديدة', maxlength: '60', style: 'max-width:320px' });
   const move = (i, dir) => run(async () => {
     const ids = data.categories.map(c => c.id), j = i + dir; if (j < 0 || j >= ids.length) return;
     [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -589,18 +589,30 @@ function vCategories() {
   });
   const rows = data.categories.map((c, i) => {
     const n = data.dishes.filter(d => d.category === c.id).length;
-    const name = h('input', { class: 'input grow', value: c.name, 'aria-label': 'اسم الفئة', maxlength: '60' });
-    return h('div', { class: 'crow' }, name, h('span', { class: 'muted' }, n + ' أطباق'),
-      h('button', { class: 'btn ghost', 'aria-label': 'أعلى', disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
-      h('button', { class: 'btn ghost', 'aria-label': 'أسفل', disabled: i === data.categories.length - 1, onclick: () => move(i, 1) }, '↓'),
-      h('button', { class: 'btn ghost ' + (c.visible ? 'ok' : 'no'), onclick: () => run(async () => { await api('PUT', '/api/categories/' + c.id, { visible: !c.visible }); await reload(); await draw(); }) }, c.visible ? '● ظاهرة' : '● مخفية'),
-      h('button', { class: 'btn ghost', onclick: () => run(async () => { await api('PUT', '/api/categories/' + c.id, { name: name.value }); await reload(); await draw(); }, 'تم الحفظ') }, 'حفظ'),
-      h('button', { class: 'btn ghost', style: 'color:var(--bad)', onclick: () => { if (confirm('حذف الفئة؟')) run(async () => { await api('DELETE', '/api/categories/' + c.id); await reload(); await draw(); }, 'تم الحذف'); } }, 'حذف'));
+    // الاسم يُحفظ تلقائياً عند مغادرة الحقل أو الضغط على Enter — بدون زر حفظ
+    const name = h('input', { class: 'input grow', value: c.name, 'aria-label': 'اسم الفئة', maxlength: '60',
+      onchange: e => { const v = e.target.value.trim(); if (v && v !== c.name) run(async () => { await api('PUT', '/api/categories/' + c.id, { name: v }); await reload(); await draw(); }, 'تم الحفظ'); },
+      onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+    return h('div', { class: 'crow tidy' },
+      name,
+      h('span', { class: 'ccount' }, n + ' أطباق'),
+      h('div', { class: 'crow-acts' },
+        h('button', { class: 'mini', 'aria-label': 'نقل ' + c.name + ' لأعلى', title: 'نقل لأعلى', disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
+        h('button', { class: 'mini', 'aria-label': 'نقل ' + c.name + ' لأسفل', title: 'نقل لأسفل', disabled: i === data.categories.length - 1, onclick: () => move(i, 1) }, '↓'),
+        h('button', { class: 'mini vis' + (c.visible ? ' on' : ''), title: c.visible ? 'مخفية حالياً — اضغط للإخفاء' : 'مخفية — اضغط للإظهار',
+          'aria-label': (c.visible ? 'إخفاء ' : 'إظهار ') + c.name, 'aria-pressed': String(!!c.visible),
+          onclick: () => run(async () => { await api('PUT', '/api/categories/' + c.id, { visible: !c.visible }); await reload(); await draw(); }) },
+          svg(c.visible ? AUTH_ICON.eye : AUTH_ICON.eyeOff, 14)),
+        h('button', { class: 'mini del', 'aria-label': 'حذف ' + c.name, title: 'حذف',
+          onclick: () => { if (confirm('حذف الفئة «' + c.name + '»؟')) run(async () => { await api('DELETE', '/api/categories/' + c.id); await reload(); await draw(); }, 'تم الحذف'); } }, '×')));
   });
+  const add = () => run(async () => { if (!nn.value.trim()) throw new Error('اكتب اسم الفئة'); await api('POST', '/api/categories', { name: nn.value }); nn.value = ''; await reload(); await draw(); }, 'تمت الإضافة');
   return h('div', { class: 'form' },
-    h('div', { class: 'head' }, h('h2', {}, 'الفئات'), h('div', { class: 'row-inline' }, nn, h('button', { class: 'btn', onclick: () => run(async () => { if (!nn.value.trim()) throw new Error('اكتب اسم الفئة'); await api('POST', '/api/categories', { name: nn.value }); await reload(); await draw(); }, 'تمت الإضافة') }, '+ إضافة'))),
+    h('div', { class: 'head' }, h('h2', {}, 'الفئات'), h('div', { class: 'row-inline' },
+      nn, h('button', { class: 'btn', onclick: add }, '+ إضافة'),
+      nn.addEventListener && nn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }))),
     h('section', { class: 'card', style: 'max-width:1000px' }, rows.length ? rows : h('p', { class: 'empty' }, 'لا توجد فئات.')),
-    h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'استعمل الأسهم لتغيير ترتيب ظهور الفئات عند الزبون. الفئة المخفية لا تظهر في القائمة.'));
+    h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'اسم الفئة يُحفظ تلقائياً عند مغادرة الحقل. الأسهم لترتيب الظهور، عين لإخفاء/إظهار الفئة عند الزبون، و × للحذف.'));
 }
 
 /* ---------- offers & best-sellers ---------- */
