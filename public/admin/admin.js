@@ -639,7 +639,7 @@ function vCategories() {
 
 /* ---------- الإضافات والخيارات (مكتبة مشتركة) ---------- */
 const usedBy = gid => data.dishes.filter(d => (d.options || []).some(g => g.id === gid)).length;
-const saveGroups = async groups => { data.optionGroups = await api('PUT', '/api/option-groups', { groups }); await draw(); };
+const saveGroups = async (groups, ok) => { data.optionGroups = await api('PUT', '/api/option-groups', { groups }); await draw(); if (ok) toast(ok); };
 function vOpts() {
   if (!Array.isArray(data.optionGroups)) data.optionGroups = [];
   const choiceRow = (g, c, ci) => h('div', { class: 'opt-ch' },
@@ -652,10 +652,10 @@ function vOpts() {
           await saveGroups(data.optionGroups);
           return;
         }
-        c.name = v; await saveGroups(data.optionGroups);
+        c.name = v; await saveGroups(data.optionGroups, '✓ تم حفظ التغييرات');
       }) }),
     h('input', { class: 'input', type: 'number', min: '0', step: '0.5', value: c.price || 0, style: 'max-width:110px', 'aria-label': 'ثمن إضافي للخيار',
-      onchange: e => run(async () => { c.price = Number(e.target.value) || 0; if (c.name) await saveGroups(data.optionGroups); }) }),
+      onchange: e => run(async () => { c.price = Number(e.target.value) || 0; if (c.name) await saveGroups(data.optionGroups, '✓ تم حفظ التغييرات'); }) }),
     h('button', { class: 'mini', type: 'button', 'aria-label': 'حذف الخيار ' + c.name, title: 'حذف',
       onclick: () => run(async () => { g.choices.splice(ci, 1); if (!g.choices.length) data.optionGroups.splice(data.optionGroups.indexOf(g), 1); await saveGroups(data.optionGroups); }) }, '×'));
   const groupCard = (g, gi) => {
@@ -663,9 +663,9 @@ function vOpts() {
     return h('section', { class: 'card pad form' },
       h('div', { class: 'row-inline', style: 'flex-wrap:wrap' },
         h('input', { class: 'input grow', value: g.name, maxlength: '40', 'aria-label': 'اسم المجموعة', style: 'max-width:220px;font-weight:800',
-          onchange: e => run(async () => { g.name = e.target.value.trim() || g.name; await saveGroups(data.optionGroups); }) }),
+          onchange: e => run(async () => { g.name = e.target.value.trim() || g.name; await saveGroups(data.optionGroups, '✓ تم حفظ التغييرات'); }) }),
         h('select', { class: 'input', style: 'max-width:180px', 'aria-label': 'نوع المجموعة',
-          onchange: e => run(async () => { g.type = e.target.value; await saveGroups(data.optionGroups); }) },
+          onchange: e => run(async () => { g.type = e.target.value; await saveGroups(data.optionGroups, '✓ تم حفظ التغييرات'); }) },
           h('option', { value: 'one', selected: g.type !== 'many' }, 'اختيار واحد'),
           h('option', { value: 'many', selected: g.type === 'many' }, 'متعدد (زيادات)'))),
       h('div', { class: 'form', style: 'gap:8px' }, g.choices.map((c, ci) => choiceRow(g, c, ci))),
