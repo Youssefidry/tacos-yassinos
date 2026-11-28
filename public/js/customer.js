@@ -359,7 +359,9 @@ function render() {
           table ? h('span', { class: 'pill' }, svg(ICON.plate, 18), 'طاولة ' + table) : null,
           !S.ordersEnabled ? h('span', { class: 'pill' }, 'الطلبات متوقفة')
           : !shopOpen() ? h('span', { class: 'pill closed' }, '● مغلق الآن' + (S.openTime ? ' · يفتح ' + S.openTime : ''))
-          : h('span', { class: 'pill beacon' }, '● الطلبات مفتوحة'))),
+          : h('span', { class: 'pill beacon' }, '● الطلبات مفتوحة'),
+          h('button', { class: 'pill track-pill', type: 'button', 'aria-label': 'تتبع طلبك', onclick: openTrackPage },
+            svg(ICON.search, 14), 'تتبع طلبك'))),
       contact),
     bannerEl,
     h('div', { class: 'strips' }, ...drawStrips()),
@@ -671,6 +673,54 @@ function successView(j, pg) {
     pollTimer = setInterval(tick, 10000);
   }
   return done;
+}
+
+/* ---------- زر تتبع الطلب ---------- */
+function showTrack(o) {
+  const pg = h('div', { class: 'page', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'متابعة الطلب' });
+  pg.replaceChildren(h('div', { class: 'app' }, successView(o, pg)));
+  layer(pg);
+  const base = pg._cleanup; pg._cleanup = () => { clearInterval(pollTimer); pollTimer = null; base(); };
+}
+function showTrackForm() {
+  const inp = h('input', { class: 'input', inputmode: 'text', maxlength: '6', placeholder: 'مثال: 4F2K9A', 'aria-label': 'رقم الطلب', dir: 'ltr', autocomplete: 'off' });
+  const err = h('div', { class: 'err', role: 'alert' });
+  const btn = h('button', { class: 'btn', type: 'button' }, 'تتبع الطلب');
+  const go = async () => {
+    const code = inp.value.trim().toUpperCase();
+    if (code.length < 4) { err.textContent = 'أدخل رقم طلبك كاملاً (6 خانات)'; return; }
+    err.textContent = ''; btn.disabled = true; btn.textContent = 'جارٍ البحث…';
+    try {
+      const r = await fetch('/api/order-code?code=' + encodeURIComponent(code), { cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'لم نجد طلباً بهذا الرقم');
+      showTrack(j);
+    } catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'تتبع الطلب'; }
+  };
+  btn.addEventListener('click', go);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  const pg = h('div', { class: 'page', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'تتبع الطلب' });
+  pg.replaceChildren(h('div', { class: 'app' },
+    h('div', { class: 'cart-head' }, h('button', { class: 'pill', 'aria-label': 'رجوع', onclick: () => close(pg) }, '→'), h('h1', {}, 'تتبع طلبك')),
+    h('p', { class: 'muted', style: 'margin:0' }, 'أدخل رقم طلبك الذي ظهر لك بعد إرسال الطلب (6 خانات).'),
+    h('div', { class: 'checkout-box form' }, inp, err, btn),
+    h('div', { style: 'text-align:center;margin-top:16px' }, h('button', { class: 'btn ghost', onclick: () => close(pg) }, 'العودة للقائمة'))));
+  layer(pg);
+  inp.focus();
+}
+async function openTrackPage() {
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch {}
+  if (last && last.id) {
+    try {
+      const r = await fetch('/api/order/' + encodeURIComponent(last.id), { cache: 'no-store' });
+      if (r.ok) {
+        const o = await r.json();
+        if (o.status !== 'done' && o.status !== 'canceled') return showTrack(o);
+      }
+    } catch {}
+  }
+  showTrackForm();
 }
 
 /* ---------- last order banner ---------- */

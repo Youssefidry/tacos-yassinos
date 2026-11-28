@@ -416,16 +416,28 @@ async function api(req, env, url) {
   }
 
   // public order tracking (the random id is the secret)
+  const trackPayload = o => {
+    const canCancel = o.status === 'new' && Date.now() - new Date(o.createdAt).getTime() < 10 * 60e3;
+    return {
+      id: o.id, type: o.type || 'dinein', table: o.table, name: o.name || '', phone: o.phone || '', address: o.address || '',
+      lat: o.lat ?? null, lng: o.lng ?? null, status: o.status, createdAt: o.createdAt,
+      subtotal: o.subtotal ?? o.total, deliveryFee: o.deliveryFee || 0, total: o.total, payment: o.payment || '', eta: o.eta || null, canCancel, items: o.items
+    };
+  };
+  if (method === 'GET' && p === '/api/order-code') {
+    limit('track:' + ip, 120, 60e3);
+    const code = str(url.searchParams.get('code'), 10).toUpperCase();
+    if (!/^[A-Z0-9]{4,10}$/.test(code)) throw new HttpError(400, 'رقم غير صالح');
+    const orders = await listOrders(env);
+    const o = orders.find(x => String(x.id).slice(-6).toUpperCase() === code);
+    if (!o) throw new HttpError(404, 'لم نجد طلباً بهذا الرقم — تأكد من الرقم وحاول مجدداً');
+    return json(200, trackPayload(o), { 'Cache-Control': 'no-store' });
+  }
   if (method === 'GET' && p.startsWith('/api/order/') && id) {
     limit('track:' + ip, 120, 60e3);
     const o = await getOrder(env, id);
     if (!o) throw new HttpError(404, 'الطلب غير موجود');
-    const canCancel = o.status === 'new' && Date.now() - new Date(o.createdAt).getTime() < 10 * 60e3;
-    return json(200, {
-      id: o.id, type: o.type || 'dinein', table: o.table, name: o.name || '', phone: o.phone || '', address: o.address || '',
-      lat: o.lat ?? null, lng: o.lng ?? null, status: o.status, createdAt: o.createdAt,
-      subtotal: o.subtotal ?? o.total, deliveryFee: o.deliveryFee || 0, total: o.total, payment: o.payment || '', eta: o.eta || null, canCancel, items: o.items
-    }, { 'Cache-Control': 'no-store' });
+    return json(200, trackPayload(o), { 'Cache-Control': 'no-store' });
   }
 
   if (method === 'POST' && p.startsWith('/api/order/') && p.endsWith('/cancel') && id) {

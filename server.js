@@ -293,16 +293,27 @@ async function api(req, res, url) {
     });
   }
   // public order tracking (random id acts as the secret)
+  const trackPayload = o => {
+    const canCancel = o.status === 'new' && Date.now() - new Date(o.createdAt).getTime() < 10 * 60e3;
+    return {
+      id: o.id, type: o.type || 'dinein', table: o.table, name: o.name || '', phone: o.phone || '', address: o.address || '',
+      lat: o.lat ?? null, lng: o.lng ?? null, status: o.status, createdAt: o.createdAt,
+      subtotal: o.subtotal ?? o.total, deliveryFee: o.deliveryFee || 0, total: o.total, payment: o.payment || '', eta: o.eta || null, canCancel, items: o.items
+    };
+  };
+  if (m === 'GET' && p === '/api/order-code') {
+    limit('track:' + ip, 120, 60e3);
+    const code = str(url.searchParams.get('code'), 10).toUpperCase();
+    if (!/^[A-Z0-9]{4,10}$/.test(code)) throw new HttpError(400, 'رقم غير صالح');
+    const o = readJSON('orders.json', []).find(x => String(x.id).slice(-6).toUpperCase() === code);
+    if (!o) throw new HttpError(404, 'لم نجد طلباً بهذا الرقم — تأكد من الرقم وحاول مجدداً');
+    return send(res, 200, trackPayload(o), undefined, { 'Cache-Control': 'no-store' });
+  }
   if (m === 'GET' && p.startsWith('/api/order/') && id) {
     limit('track:' + ip, 120, 60e3);
     const o = readJSON('orders.json', []).find(x => x.id === id);
     if (!o) throw new HttpError(404, 'الطلب غير موجود');
-    const canCancel = o.status === 'new' && Date.now() - new Date(o.createdAt).getTime() < 10 * 60e3;
-    return send(res, 200, {
-      id: o.id, type: o.type || 'dinein', table: o.table, name: o.name || '', phone: o.phone || '', address: o.address || '',
-      lat: o.lat ?? null, lng: o.lng ?? null, status: o.status, createdAt: o.createdAt,
-      subtotal: o.subtotal ?? o.total, deliveryFee: o.deliveryFee || 0, total: o.total, payment: o.payment || '', eta: o.eta || null, canCancel, items: o.items
-    }, undefined, { 'Cache-Control': 'no-store' });
+    return send(res, 200, trackPayload(o), undefined, { 'Cache-Control': 'no-store' });
   }
   if (m === 'POST' && p.startsWith('/api/order/') && p.endsWith('/cancel') && id) {
     limit('cancel:' + ip, 12, 60e3);
