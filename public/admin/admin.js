@@ -122,6 +122,17 @@ function drawBadge() {
   top.textContent = n || '';
   top.style.display = n ? 'grid' : 'none';
 }
+/* منبه مستمر للطلبات الجديدة — لا يتوقف حتى يدخل صاحب المحل إلى تبويب الطلبات */
+let alarmT = null;
+const stopAlarm = () => { if (alarmT) { clearInterval(alarmT); alarmT = null; } };
+function startAlarm() {
+  stopAlarm();
+  beep();
+  alarmT = setInterval(() => {
+    if (tab === 'orders' || !newCount() || !token()) { stopAlarm(); return; }
+    beep();
+  }, 3500);
+}
 async function refreshOrders(silent) {
   try {
     const prev = newCount();
@@ -129,8 +140,9 @@ async function refreshOrders(silent) {
     if (!silent && data) toast('تم تحديث الطلبات');
     else if (newCount() > prev && data) {
       toast('🔔 وصل طلب جديد (' + newCount() + ')');
-      beep(); sysNotify(newCount()); flashTitle(newCount());
-    }
+      sysNotify(newCount()); flashTitle(newCount());
+      startAlarm();
+    } else if (alarmT && (!newCount() || tab === 'orders')) stopAlarm();
     if (data && (tab === 'orders' || tab === 'overview')) draw();
     drawBadge();
   } catch {}
@@ -233,7 +245,7 @@ function showLogin() {
 
 /* ---------- shell ---------- */
 const TABS = [['overview', 'نظرة عامة'], ['orders', 'الطلبات'], ['stats', 'الإحصائيات'], ['dishes', 'الأطباق'], ['opts', 'الإضافات والخيارات'], ['offers', 'العروض والأكثر طلباً'], ['categories', 'الفئات'], ['qr', 'رموز QR'], ['look', 'المظهر'], ['settings', 'الإعدادات']];
-function go(k) { tab = k; closeDrawer(); draw(); }
+function go(k) { tab = k; if (k === 'orders') stopAlarm(); closeDrawer(); draw(); }
 function toggleDrawer(force) {
   const side = document.getElementById('admin-side');
   if (!side) return;
