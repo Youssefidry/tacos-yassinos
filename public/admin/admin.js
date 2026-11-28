@@ -48,7 +48,17 @@ async function api(method, url, body) {
   return j;
 }
 const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message, true); } };
-const reload = async () => { data = await api('GET', '/api/admin/menu'); document.documentElement.style.setProperty('--c', data.settings.color); };
+const applySiteIcon = s => {
+  if (!s || !s.icon) return;
+  let fav = document.head.querySelector('link[rel="icon"]');
+  if (!fav) { fav = document.createElement('link'); fav.rel = 'icon'; document.head.append(fav); }
+  fav.type = 'image/png'; fav.href = s.icon;
+};
+const reload = async () => {
+  data = await api('GET', '/api/admin/menu');
+  document.documentElement.style.setProperty('--c', data.settings.color);
+  applySiteIcon(data.settings);
+};
 const field = (label, input) => h('label', {}, label, input);
 const catName = id => (data.categories.find(c => c.id === id) || {}).name || '-';
 const money = n => `${new Intl.NumberFormat('ar-MA', { maximumFractionDigits: 2 }).format(Number(n) || 0)} ${data.settings.currency || ''}`;
