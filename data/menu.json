@@ -1,0 +1,191 @@
+{
+  "settings": {
+    "name": "Tacos Yassinos",
+    "tagline": "Livraison jusqu'à domicile · التوصيل حتى الدار",
+    "currency": "د.م",
+    "phone": "0673-263838",
+    "whatsapp": "+212661057031",
+    "instagram": "https://www.instagram.com/tacosyassinos/",
+    "facebook": "@Youssefidry",
+    "languages": "العربية · Français · English",
+    "hours": "كل يوم من 12:00 إلى 23:00",
+    "address": "شارع محمد الخامس، الدار البيضاء",
+    "orderNote": "الطلب يُحضَّر بعد التأكيد، وسنبدأ التحضير فور استلامه.",
+    "ordersEnabled": true,
+    "showPrices": true,
+    "showUnavailable": true,
+    "color": "#fd753f",
+    "layout": "list",
+    "logo": "/uploads/2a2c70b5acbc5014.png",
+    "tables": 12,
+    "baseUrl": "",
+    "deliveryFee": 15,
+    "minOrder": 40,
+    "prepTime": "25–35 دقيقة",
+    "payments": "نقدًا عند الاستلام · تحويل بنكي",
+    "theme": "noir",
+    "themeAccent": "#E8983F"
+  },
+  "categories": [
+    {
+      "id": "c1",
+      "name": "Tacos",
+      "visible": true
+    },
+    {
+      "id": "c2",
+      "name": "Panini",
+      "visible": true
+    },
+    {
+      "id": "c3",
+      "name": "Chawarma",
+      "visible": true
+    },
+    {
+      "id": "c4",
+      "name": "Burger",
+      "visible": true
+    },
+    {
+      "id": "c3c622e47c2",
+      "name": "Pizza",
+      "visible": true
+    },
+    {
+      "id": "cbb71de0027",
+      "name": "Salades",
+      "visible": true
+    },
+    {
+      "id": "c2e1a4fea5d",
+      "name": "Plats",
+      "visible": true
+    },
+    {
+      "id": "c97ff9ca575",
+      "name": "Pasticcio",
+      "visible": true
+    },
+    {
+      "id": "cfbd866612d",
+      "name": "Pates",
+      "visible": true
+    },
+    {
+      "id": "c3e7ae701bc",
+      "name": "SUPPLÉMENTS",
+      "visible": true
+    },
+    {
+      "id": "cd19aaac8bd",
+      "name": "BOISSONS",
+      "visible": true
+    },
+    {
+      "id": "c0c84940ccc",
+      "name": "DESSERT",
+      "visible": true
+    }
+  ],
+  "dishes": [
+    {
+      "id": "d011734393d",
+      "name": "Tacos Poulet",
+      "desc": "",
+      "price": 28,
+      "category": "c1",
+      "image": "/uploads/2cb96777fb7f77a1.jpg",
+      "available": true,
+      "oldPrice": 32,
+      "bestSeller": true,
+      "ingredients": []
+    },
+    {
+      "id": "d3dc65fa7f4",
+      "name": "Tacos Viande",
+      "desc": "",
+      "price": 28,
+      "category": "c1",
+      "image": "/uploads/90d6e051213c5711.jpg",
+      "available": true,
+      "oldPrice": 30,
+      "bestSeller": true,
+      "ingredients": []
+    },
+    {
+      "id": "d2654f5b0f1",
+      "name": "Tacos Nuggets",
+      "desc": "",
+      "price": 28,
+      "category": "c1",
+      "image": "/uploads/5de4ea1014fd1c99.jpg",
+      "available": true,
+      "oldPrice": 30,
+      "bestSeller": true,
+      "ingredients": []
+    },
+    {
+      "id": "ddb8401a6c6",
+      "name": "Tacos Chawarma",
+      "desc": "",
+      "price": 28,
+      "category": "c1",
+      "image": "/uploads/b1596ef9c6f83d28.jpg",
+      "available": true,
+      "oldPrice": 30,
+      "bestSeller": false,
+      "ingredients": []
+    },
+    {
+      "id": "dcd9407651f",
+      "name": "Tacos Mixte",
+      "desc": "",
+      "price": 30,
+      "category": "c1",
+      "image": "/uploads/1bd1e52b8f512814.jpg",
+      "available": true,
+      "ingredients": []
+    },
+    {
+      "id": "dbd08006a0a",
+      "name": "Tacos Crispy",
+      "desc": "",
+      "price": 30,
+      "category": "c1",
+      "image": "/uploads/1967bd476e49d1f7.jpg",
+      "available": true,
+      "ingredients": []
+    },
+    {
+      "id": "dbf61058566",
+      "name": "Panini Poulet",
+      "desc": "",
+      "price": 32,
+      "category": "c2",
+      "image": "/uploads/19777e648e35cb54.jpg",
+      "available": true,
+      "ingredients": []
+    },
+    {
+      "id": "da88dcd551b",
+      "name": "Panini Viande Hachée",
+      "desc": "",
+      "price": 32,
+      "category": "c2",
+      "image": "/uploads/876d70f1db33b45f.jpg",
+      "available": true,
+      "ingredients": []
+    },
+    {
+      "id": "dc53dbb5b1d",
+      "name": "Panini Nuggets",
+      "desc": "",
+      "price": 25,
+      "category": "c1",
+      "image": "/uploads/5a81b5d47c6637aa.jpg",
+      "available": true,
+      "ingredients": []
+    }
+  ]
+}
