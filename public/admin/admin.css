@@ -590,4 +590,4 @@ body.od-open{overflow:hidden}
 
 /* صورة المطعم + أيقونة الموقع جنباً إلى جنب */
 .icon-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
-@media(max-width:860px){.icon-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.icon-grid{grid-template-columns:1fr}}
