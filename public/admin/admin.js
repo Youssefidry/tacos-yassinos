@@ -801,6 +801,43 @@ function logoCard() {
         hint)));
 }
 
+function iconCard() {
+  const s = data.settings;
+  const prev = h('div', { class: 'logo-prev', style: 'width:64px;height:64px;border-radius:16px;' + (s.icon ? `background-image:url('${s.icon}')` : '') }, s.icon ? null : (s.name || 'م').trim().charAt(0));
+  const hint = h('span', { class: 'file-hint' }, s.icon ? 'أيقونة مخصصة ✓' : 'الأيقونة الافتراضية');
+  const pick = h('button', { class: 'btn ghost', type: 'button' }, s.icon ? 'تغيير الأيقونة' : 'رفع أيقونة');
+  const input = h('input', {
+    class: 'file-input', type: 'file', accept: 'image/png,image/jpeg,image/webp', 'aria-label': 'أيقونة الموقع',
+    onchange: () => run(async () => {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      if (!/^image\/(png|jpe?g|webp)$/i.test(f.type)) throw new Error('صيغة غير مدعومة (PNG / JPG / WEBP)');
+      if (f.size > 4 * 1024 * 1024) throw new Error('الصورة أكبر من 4MB');
+      const label = pick.textContent;
+      pick.disabled = true; pick.textContent = 'جارٍ الرفع...';
+      try {
+        const url = await upload(f);
+        await api('PUT', '/api/settings', { icon: url });
+        await reload(); await draw(); toast('تم حفظ أيقونة الموقع');
+      } finally {
+        pick.disabled = false; pick.textContent = label; input.value = '';
+      }
+    }, null)
+  });
+  pick.addEventListener('click', () => input.click());
+  const remove = s.icon ? h('button', { class: 'btn ghost danger', type: 'button', onclick: () => run(async () => {
+    await api('PUT', '/api/settings', { icon: '' }); await reload(); await draw(); toast('رجعت الأيقونة الافتراضية');
+  }) }, 'إزالة') : null;
+  return h('section', { class: 'card pad form' },
+    h('div', { class: 'head', style: 'gap:8px' }, h('strong', { style: 'font-size:17px' }, 'أيقونة الموقع'),
+      h('span', { class: 'muted', style: 'font-size:13px' }, 'تظهر في تبويب المتصفح وعند إضافة القائمة إلى الشاشة الرئيسية')),
+    h('div', { class: 'logo-row' }, prev,
+      h('div', { class: 'form', style: 'gap:8px;flex:1;min-width:180px' },
+        h('div', { class: 'file-row' }, pick, remove || null, input),
+        hint)),
+    h('p', { class: 'muted', style: 'margin:0;font-size:12.5px' }, 'نصيحة: استعمل صورة مربعة (مثلاً 512×512) بخلفية واضحة، PNG أو JPG أو WEBP. بعد التغيير قد تحتاج إزالة القائمة من الشاشة الرئيسية وإعادتها لتحديث الأيقونة.'));
+}
+
 function vSettings() {
   const s = data.settings, F = {};
   const txt = (k, label, ph) => { F[k] = h('input', { class: 'input', value: s[k] || '', maxlength: '160', placeholder: ph || '' }); return field(label, F[k]); };
@@ -838,6 +875,7 @@ function vSettings() {
         await api('PUT', '/api/settings', b); await reload(); await draw();
       }, 'تم الحفظ') }, 'حفظ'))),
     logoCard(),
+    iconCard(),
     h('section', { class: 'card pad grid2' }, txt('name', 'اسم المطعم'), txt('tagline', 'العبارة التعريفية'), txt('currency', 'العملة'), txt('phone', 'رقم الهاتف'), txt('whatsapp', 'واتساب', 'رقم الهاتف أو رابط wa.me'), txt('instagram', 'إنستغرام', '@اسم_المستخدم أو الرابط'), txt('facebook', 'فيسبوك', 'اسم الصفحة أو الرابط'), txt('hours', 'ساعات العمل'), txt('address', 'العنوان'), txt('languages', 'اللغات'), txt('orderNote', 'ملاحظة تظهر في صفحة الطلب')),
     h('section', { class: 'card pad grid2' },
       num('deliveryFee', 'رسوم التوصيل'), num('minOrder', 'الحد الأدنى للتوصيل'),

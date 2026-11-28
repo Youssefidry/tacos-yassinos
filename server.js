@@ -142,7 +142,7 @@ const SETTING_KEYS = {
   instagram: v => str(v, 100), facebook: v => str(v, 100), languages: v => str(v, 80), hours: v => str(v, 80), address: v => str(v, 160), orderNote: v => str(v, 200),
   ordersEnabled: Boolean, showPrices: Boolean, showUnavailable: Boolean,
   color: v => (/^#[0-9a-fA-F]{6}$/.test(v) ? v : '#C2410C'), layout: v => (v === 'grid' ? 'grid' : 'list'),
-  logo: v => (/^\/uploads\/[a-f0-9]+\.(png|jpg|webp)$/.test(v) ? v : ''), tables: v => Math.min(200, Math.max(1, parseInt(v, 10) || 1)),
+  logo: v => (/^\/uploads\/[a-f0-9]+\.(png|jpg|webp)$/.test(v) ? v : ''), icon: v => (/^\/uploads\/[a-f0-9]+\.(png|jpg|webp)$/.test(v) ? v : ''), tables: v => Math.min(200, Math.max(1, parseInt(v, 10) || 1)),
   theme: v => (['warm', 'noir', 'mint'].includes(v) ? v : 'warm'),
   themeAccent: v => (/^#[0-9a-fA-F]{6}$/.test(v) ? v : ''),
   baseUrl: urlOrEmpty,
@@ -168,6 +168,7 @@ function saveImage(b) {
 function cleanUploads() {
   const m = loadMenu(), used = new Set(m.dishes.map(d => d.image).filter(Boolean));
   if (m.settings.logo) used.add(m.settings.logo);
+  if (m.settings.icon) used.add(m.settings.icon);
   let removed = 0;
   for (const f of fs.readdirSync(UPLOADS)) {
     if (f.startsWith('.') || used.has('/uploads/' + f)) continue;
@@ -318,7 +319,7 @@ async function api(req, res, url) {
   }
   if (m === 'PUT' && p === '/api/settings') {
     const b = await body(req); for (const k in SETTING_KEYS) if (k in b) menu.settings[k] = SETTING_KEYS[k](b[k]);
-    writeJSON('menu.json', menu); if ('logo' in b) cleanUploads(); return send(res, 200, menu.settings);
+    writeJSON('menu.json', menu); if ('logo' in b || 'icon' in b) cleanUploads(); return send(res, 200, menu.settings);
   }
   if (m === 'POST' && p === '/api/password') {
     const b = await body(req), pw = str(b.password, 200); if (pw.length < 6) throw new HttpError(400, 'كلمة المرور قصيرة (6 أحرف على الأقل)');
@@ -423,13 +424,16 @@ function notFound(res) {
 }
 function manifest() {
   const s = loadMenu().settings || {};
+  const custom = s.icon ? [{ src: s.icon, sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: s.icon, sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: s.icon, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] : null;
   return {
     name: s.name || 'قائمة الطعام', short_name: (s.name || 'القائمة').slice(0, 12),
     description: s.tagline || 'قائمة طعام رقمية', start_url: '/', scope: '/', display: 'standalone',
     dir: 'ltr', lang: 'fr',
     background_color: s.theme === 'noir' ? '#141110' : (s.theme === 'mint' ? '#F3F7F6' : '#FBF7F0'),
     theme_color: s.theme === 'noir' ? '#141110' : (s.themeAccent || s.color || '#C2410C'),
-    icons: [
+    icons: custom || [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },

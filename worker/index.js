@@ -227,7 +227,7 @@ const SETTING_KEYS = {
   instagram: v => str(v, 100), facebook: v => str(v, 100), languages: v => str(v, 80), hours: v => str(v, 80), address: v => str(v, 160), orderNote: v => str(v, 200),
   ordersEnabled: Boolean, showPrices: Boolean, showUnavailable: Boolean,
   color: v => (/^#[0-9a-fA-F]{6}$/.test(v) ? v : '#C2410C'), layout: v => (v === 'grid' ? 'grid' : 'list'),
-  logo: v => (/^\/uploads\/[a-f0-9]+\.(png|jpg|webp)$/.test(v) ? v : ''), tables: v => Math.min(200, Math.max(1, parseInt(v, 10) || 1)),
+  logo: v => (/^\/uploads\/[a-f0-9]+\.(png|jpg|webp)$/.test(v) ? v : ''), icon: v => (/^\/uploads\/[a-f0-9]+\.(png|jpg|webp)$/.test(v) ? v : ''), tables: v => Math.min(200, Math.max(1, parseInt(v, 10) || 1)),
   theme: v => (['warm', 'noir', 'mint'].includes(v) ? v : 'warm'),
   themeAccent: v => (/^#[0-9a-fA-F]{6}$/.test(v) ? v : ''),
   baseUrl: urlOrEmpty,
@@ -279,6 +279,7 @@ async function cleanUploads(env) {
   const m = await getMenu(env);
   const used = new Set(m.dishes.map(d => d.image).filter(Boolean));
   if (m.settings.logo) used.add(m.settings.logo);
+  if (m.settings.icon) used.add(m.settings.icon);
   let removed = 0, cursor;
   do {
     const page = await env.UPLOADS.list({ limit: 1000, cursor });
@@ -456,7 +457,7 @@ async function api(req, env, url) {
     const b = await readBody(req);
     for (const k in SETTING_KEYS) if (k in b) menu.settings[k] = SETTING_KEYS[k](b[k]);
     await saveMenu(env, menu);
-    if ('logo' in b) await cleanUploads(env);
+    if ('logo' in b || 'icon' in b) await cleanUploads(env);
     return json(200, menu.settings);
   }
 
@@ -583,13 +584,16 @@ async function serveIndex(req, env, url) {
 
 function manifest(settings) {
   const s = settings || {};
+  const custom = s.icon ? [{ src: s.icon, sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: s.icon, sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: s.icon, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] : null;
   return {
     name: s.name || 'قائمة الطعام', short_name: (s.name || 'القائمة').slice(0, 12),
     description: s.tagline || 'قائمة طعام رقمية', start_url: '/', scope: '/', display: 'standalone',
     dir: 'ltr', lang: 'fr',
     background_color: s.theme === 'noir' ? '#141110' : (s.theme === 'mint' ? '#F3F7F6' : '#FBF7F0'),
     theme_color: s.theme === 'noir' ? '#141110' : (s.themeAccent || s.color || '#C2410C'),
-    icons: [
+    icons: custom || [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },

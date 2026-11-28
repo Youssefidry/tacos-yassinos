@@ -315,6 +315,16 @@ function applyTheme(t) {
   const dark = t === 'noir';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', (dark ? '#141110' : (t === 'mint' ? '#F3F7F6' : S.color)) || '#C2410C');
+  // أيقونة الموقع المخصصة من الإعدادات (تبويب تبويب المتصفح + أيقونة الشاشة الرئيسية)
+  if (S.icon) {
+    const set = (sel, attrs) => {
+      let el = document.head.querySelector(sel);
+      if (!el) { el = h('link', {}); document.head.append(el); }
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    };
+    set('link[rel="icon"]', { rel: 'icon', href: S.icon, type: 'image/png' });
+    set('link[rel="apple-touch-icon"]', { rel: 'apple-touch-icon', href: S.icon });
+  }
 }
 
 function render() {
