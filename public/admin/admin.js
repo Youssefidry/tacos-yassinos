@@ -592,6 +592,7 @@ function vCategories() {
 }
 
 /* ---------- offers & best-sellers ---------- */
+let offQuery = '', offCat = 'all';
 function vOffers() {
   const tally = new Map();
   const cutoff = Date.now() - 30 * 864e5;
@@ -602,12 +603,12 @@ function vOffers() {
   const save = async (d, ok) => {
     await api('PUT', '/api/dishes/' + d.id, {
       name: d.name, desc: d.desc, price: d.price, category: d.category, image: d.image,
-      available: d.available, ingredients: d.ingredients || [], oldPrice: d.oldPrice, bestSeller: d.bestSeller
+      available: d.available, ingredients: d.ingredients || [], oldPrice: d.oldPrice, bestSeller: d.bestSeller, options: d.options || []
     });
     await reload(); await draw();
   };
   const rowImg = d => h('div', { class: 'sm c-img', style: d.image ? `background-image:url('${d.image}')` : '' }, d.image ? null : (d.name || '·').charAt(0));
-  const offerRows = data.dishes.map(d => {
+  const offerRow = d => {
     const cur = Number(d.oldPrice) || 0;
     const inp = h('input', { class: 'input', type: 'number', min: '0', step: '0.5', value: cur, inputmode: 'decimal',
       'aria-label': 'السعر قبل الخصم لـ ' + d.name, onchange: e => {
@@ -616,29 +617,53 @@ function vOffers() {
         run(async () => { d.oldPrice = v; await save(d); }, v > Number(d.price) ? (d.name + ' ضمن العروض الآن') : 'تم الحفظ');
       } });
     return h('div', { class: 'off-row' }, rowImg(d),
-      h('div', { class: 'off-name' }, d.name, h('small', {}, 'السعر الحالي: ' + money(d.price))),
+      h('div', { class: 'off-name' }, d.name, h('small', {}, catName(d.category) + ' · السعر الحالي: ' + money(d.price))),
       h('label', { class: 'off-lbl' }, 'السعر قبل الخصم', inp),
       h('span', { class: 'off-state' + (cur > Number(d.price) ? ' ok' : '') }, cur > Number(d.price) ? '● ضمن العروض' : '— بدون عرض'));
-  });
-  const bestRows = data.dishes.map(d => {
+  };
+  const bestRow = d => {
     const n = tally.get(d.id) || 0;
     return h('div', { class: 'off-row' }, rowImg(d),
-      h('div', { class: 'off-name' }, d.name, h('small', {}, n ? n + ' طلب في آخر 30 يوما' : 'لا طلبات حديثة')),
+      h('div', { class: 'off-name' }, d.name, h('small', {}, catName(d.category) + ' · ' + (n ? n + ' طلب في آخر 30 يوما' : 'لا طلبات حديثة'))),
       h('button', { class: 'btn ghost' + (d.bestSeller ? ' ok' : ''), type: 'button',
         onclick: () => run(async () => { d.bestSeller = !d.bestSeller; await save(d); }, d.bestSeller ? ('أضيف ' + d.name + ' إلى «الأكثر طلباً»') : ('أزيل ' + d.name + ' من «الأكثر طلباً»')) },
         d.bestSeller ? '★ ضمن الأكثر طلباً' : '☆ غير مضاف'));
-  });
+  };
+  // بحث + فلتر بالفئات (مشترك بين القسمين)
+  const match = d => (!offCat || offCat === 'all' || d.category === offCat) &&
+    (!offQuery || (d.name + ' ' + (d.desc || '') + ' ' + catName(d.category)).toLowerCase().includes(offQuery.toLowerCase()));
+  const offersWrap = h('div', { class: 'form', style: 'gap:10px' });
+  const bestWrap = h('div', { class: 'form', style: 'gap:10px' });
+  const chipsEl = h('div', { class: 'off-chips', role: 'group', 'aria-label': 'فلترة بالفئة' });
+  const drawChips = () => {
+    const cats = data.categories.filter(c => data.dishes.some(d => d.category === c.id));
+    chipsEl.replaceChildren(...[['all', 'الكل', data.dishes.length], ...cats.map(c => [c.id, c.name, data.dishes.filter(d => d.category === c.id).length])]
+      .map(([id, name, n]) => h('button', { class: 'off-chip', 'data-cat': id, 'aria-pressed': String(offCat === id), type: 'button',
+        onclick: e => { offCat = id; drawChips(); drawRows(); } }, name, h('b', {}, n))));
+  };
+  const drawRows = () => {
+    const os = data.dishes.filter(match), bs = data.dishes.filter(match);
+    offersWrap.replaceChildren(...(os.length ? os.map(offerRow) : [h('p', { class: 'empty', style: 'padding:18px 8px' }, offQuery || offCat !== 'all' ? 'لا توجد أطباق مطابقة للبحث.' : 'لا توجد أطباق بعد — أضف أطباقا من تبويب الأطباق أولا.')]));
+    bestWrap.replaceChildren(...(bs.length ? bs.map(bestRow) : [h('p', { class: 'empty', style: 'padding:18px 8px' }, offQuery || offCat !== 'all' ? 'لا توجد أطباق مطابقة للبحث.' : 'لا توجد أطباق بعد — أضف أطباقا من تبويب الأطباق أولا.')]));
+  };
+  const search = h('input', { class: 'input', type: 'search', value: offQuery, placeholder: 'ابحث عن طبق بالاسم أو الفئة…', 'aria-label': 'بحث في العروض والأكثر طلبا',
+    oninput: e => { offQuery = e.target.value; drawRows(); } });
+  drawChips(); drawRows();
   return h('div', { class: 'form' },
     h('div', { class: 'head' }, h('h2', {}, 'العروض والأكثر طلباً'), h('div', { class: 'actions' },
       h('a', { class: 'btn ghost', href: '/', target: '_blank', rel: 'noopener' }, 'فتح صفحة الزبون'))),
     h('section', { class: 'card pad form' },
+      h('div', { class: 'off-filter' },
+        search,
+        chipsEl)),
+    h('section', { class: 'card pad form' },
       h('strong', { style: 'font-size:17px' }, '🔥 العروض والتخفيضات'),
       h('p', { class: 'muted', style: 'margin:4px 0 12px;font-size:13px' }, 'اكتب «السعر قبل الخصم» ليظهر الطبق في قسم العروض بصفحة الزبون: الأصغر من السعرين يصبح سعر البيع والأكبر يظهر مشطوبا. ضع 0 لإزالته من العروض.'),
-      offerRows.length ? offerRows : h('p', { class: 'empty' }, 'لا توجد أطباق بعد — أضف أطباقا من تبويب الأطباق أولا.')),
+      offersWrap),
     h('section', { class: 'card pad form' },
       h('strong', { style: 'font-size:17px' }, '⭐ الأكثر طلباً'),
       h('p', { class: 'muted', style: 'margin:4px 0 12px;font-size:13px' }, 'اختر الأطباق التي تظهر في قسم «الأكثر طلباً». ترتيبها داخل القسم يتحدث تلقائيا حسب عدد الطلبات الحقيقية في آخر 30 يوما.'),
-      bestRows.length ? bestRows : h('p', { class: 'empty' }, 'لا توجد أطباق بعد — أضف أطباقا من تبويب الأطباق أولا.')));
+      bestWrap));
 }
 
 /* ---------- QR ---------- */
