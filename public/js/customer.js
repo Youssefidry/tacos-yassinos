@@ -359,9 +359,7 @@ function render() {
           table ? h('span', { class: 'pill' }, svg(ICON.plate, 18), 'طاولة ' + table) : null,
           !S.ordersEnabled ? h('span', { class: 'pill' }, 'الطلبات متوقفة')
           : !shopOpen() ? h('span', { class: 'pill closed' }, '● مغلق الآن' + (S.openTime ? ' · يفتح ' + S.openTime : ''))
-          : h('span', { class: 'pill beacon' }, '● الطلبات مفتوحة'),
-          h('button', { class: 'pill track-pill', type: 'button', 'aria-label': 'تتبع طلبك', onclick: openTrackPage },
-            svg(ICON.search, 14), 'تتبع طلبك'))),
+          : h('span', { class: 'pill beacon' }, '● الطلبات مفتوحة'))),
       contact),
     bannerEl,
     h('div', { class: 'strips' }, ...drawStrips()),
