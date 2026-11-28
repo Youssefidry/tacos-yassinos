@@ -202,8 +202,10 @@ function drawBar() {
 function chips() {
   const visibleCategories = menu.categories.filter(c => menu.dishes.some(d => d.category === c.id));
   const all = [['all', 'الكل'], ...visibleCategories.map(c => [c.id, c.name])];
-  chipsEl.replaceChildren(...all.map(([id, name]) =>
-    h('button', { class: 'chip', 'data-cat': id, 'aria-pressed': String(cat === id), onclick: e => { cat = id; syncChips(); drawList(); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } }, name)));
+  chipsEl.replaceChildren(...all.map(([id, name]) => {
+    const n = id === 'all' ? menu.dishes.length : menu.dishes.filter(d => d.category === id).length;
+    return h('button', { class: 'chip', 'data-cat': id, 'aria-pressed': String(cat === id), onclick: e => { cat = id; syncChips(); drawList(); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } }, name, h('b', {}, n));
+  }));
 }
 function syncChips() { if (chipsEl) for (const b of chipsEl.children) b.setAttribute('aria-pressed', String(b.dataset.cat === cat)); }
 
