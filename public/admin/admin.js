@@ -389,11 +389,13 @@ function vStats() {
 }
 
 /* ---------- dishes ---------- */
+let dishCat = 'all';
 function vDishes() {
   const body = h('section', { class: 'card tbl' });
   const countEl = h('span', { class: 'muted', style: 'font-size:13px' });
   const paint = () => {
-    const list = data.dishes.filter(x => !dishQuery || (x.name + ' ' + x.desc + ' ' + catName(x.category)).toLowerCase().includes(dishQuery.toLowerCase()));
+    const list = data.dishes.filter(x => (dishCat === 'all' || x.category === dishCat) &&
+      (!dishQuery || (x.name + ' ' + x.desc + ' ' + catName(x.category)).toLowerCase().includes(dishQuery.toLowerCase())));
     const move = (x, dir) => run(async () => {
       const ids = data.dishes.map(d => d.id);
       const i = ids.indexOf(x.id), j = i + dir;
@@ -430,15 +432,25 @@ function vDishes() {
       parts.push(h('div', { class: 'cat-sep' + (gi === 0 ? ' first' : '') }, h('strong', {}, 'بدون فئة'), h('span', {}, orphans.length + ' أطباق')));
       parts.push(...orphans.map(row));
     }
-    body.replaceChildren(...(parts.length ? parts : [h('p', { class: 'empty' }, dishQuery ? 'لا توجد أطباق مطابقة.' : 'لا توجد أطباق بعد.')]));
+    body.replaceChildren(...(parts.length ? parts : [h('p', { class: 'empty' }, dishQuery || dishCat !== 'all' ? 'لا توجد أطباق مطابقة.' : 'لا توجد أطباق بعد.')]));
     countEl.textContent = data.dishes.length + ' طبقا · ' + data.dishes.filter(x => x.available).length + ' متوفر · ' + list.length + ' معروض';
   };
+  const chipsEl = h('div', { class: 'off-chips', role: 'group', 'aria-label': 'فلترة الأطباق بالفئة' });
+  const drawChips = () => {
+    const cats = data.categories.filter(c => data.dishes.some(d => d.category === c.id));
+    if (dishCat !== 'all' && !cats.some(c => c.id === dishCat)) dishCat = 'all';
+    chipsEl.replaceChildren(...[['all', 'الكل', data.dishes.length], ...cats.map(c => [c.id, c.name, data.dishes.filter(d => d.category === c.id).length])]
+      .map(([id, name, n]) => h('button', { class: 'off-chip', 'data-cat': id, 'aria-pressed': String(dishCat === id), type: 'button',
+        onclick: () => { dishCat = id; drawChips(); paint(); } }, name, h('b', {}, n))));
+  };
+  drawChips();
   paint();
   return h('div', { class: 'form' },
     h('div', { class: 'head' }, h('h2', {}, 'الأطباق'), h('div', { class: 'actions' },
       h('button', { class: 'btn', disabled: !data.categories.length, onclick: () => openDishForm({ id: '', name: '', desc: '', price: 0, category: data.categories[0].id, image: '', available: true, ingredients: [] }) }, '+ إضافة طبق'))),
     !data.categories.length ? h('p', { class: 'tag' }, 'أضف فئة أولا من تبويب الفئات.') : null,
     h('div', { class: 'row-inline' }, h('input', { class: 'input grow', type: 'search', placeholder: 'ابحث بالاسم أو الفئة...', value: dishQuery, oninput: e => { dishQuery = e.target.value.trim(); paint(); } }), countEl),
+    data.categories.length ? chipsEl : null,
     body);
 }
 
@@ -637,6 +649,7 @@ function vOffers() {
   const chipsEl = h('div', { class: 'off-chips', role: 'group', 'aria-label': 'فلترة بالفئة' });
   const drawChips = () => {
     const cats = data.categories.filter(c => data.dishes.some(d => d.category === c.id));
+    if (offCat !== 'all' && !cats.some(c => c.id === offCat)) offCat = 'all';
     chipsEl.replaceChildren(...[['all', 'الكل', data.dishes.length], ...cats.map(c => [c.id, c.name, data.dishes.filter(d => d.category === c.id).length])]
       .map(([id, name, n]) => h('button', { class: 'off-chip', 'data-cat': id, 'aria-pressed': String(offCat === id), type: 'button',
         onclick: e => { offCat = id; drawChips(); drawRows(); } }, name, h('b', {}, n))));
