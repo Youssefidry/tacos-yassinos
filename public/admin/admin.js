@@ -644,9 +644,18 @@ function vOpts() {
   if (!Array.isArray(data.optionGroups)) data.optionGroups = [];
   const choiceRow = (g, c, ci) => h('div', { class: 'opt-ch' },
     h('input', { class: 'input grow', value: c.name, placeholder: 'اسم الخيار', maxlength: '40', 'aria-label': 'اسم الخيار',
-      onchange: e => run(async () => { c.name = e.target.value.trim() || c.name; await saveGroups(data.optionGroups); }) }),
+      onchange: e => run(async () => {
+        const v = e.target.value.trim();
+        if (!v) { // ترك الاسم فارغاً يحذف الصف
+          g.choices.splice(g.choices.indexOf(c), 1);
+          if (!g.choices.length) data.optionGroups.splice(data.optionGroups.indexOf(g), 1);
+          await saveGroups(data.optionGroups);
+          return;
+        }
+        c.name = v; await saveGroups(data.optionGroups);
+      }) }),
     h('input', { class: 'input', type: 'number', min: '0', step: '0.5', value: c.price || 0, style: 'max-width:110px', 'aria-label': 'ثمن إضافي للخيار',
-      onchange: e => run(async () => { c.price = Number(e.target.value) || 0; await saveGroups(data.optionGroups); }) }),
+      onchange: e => run(async () => { c.price = Number(e.target.value) || 0; if (c.name) await saveGroups(data.optionGroups); }) }),
     h('button', { class: 'mini', type: 'button', 'aria-label': 'حذف الخيار ' + c.name, title: 'حذف',
       onclick: () => run(async () => { g.choices.splice(ci, 1); if (!g.choices.length) data.optionGroups.splice(data.optionGroups.indexOf(g), 1); await saveGroups(data.optionGroups); }) }, '×'));
   const groupCard = (g, gi) => {
@@ -661,20 +670,22 @@ function vOpts() {
           h('option', { value: 'many', selected: g.type === 'many' }, 'متعدد (زيادات)'))),
       h('div', { class: 'form', style: 'gap:8px' }, g.choices.map((c, ci) => choiceRow(g, c, ci))),
       h('div', { class: 'row-inline', style: 'flex-wrap:wrap' },
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => {
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => {
+          // نضيف الصف محلياً فقط — يُحفظ تلقائياً بمجرد كتابة اسم الخيار
           g.choices.push({ id: 'c' + Date.now().toString(36), name: '', price: 0 });
-          await saveGroups(data.optionGroups);
-        }) }, '+ خيار'),
+          draw();
+        } }, '+ خيار'),
         h('span', { class: 'muted', style: 'font-size:13px' }, n ? `مطبقة على ${n} ${n === 1 ? 'طبق' : 'أطباق'}` : 'غير مطبقة على أي طبق'),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => applyModal(g) }, '⚙ تطبيق على أطباق'),
         h('button', { class: 'btn ghost danger', type: 'button', onclick: () => { if (confirm(`حذف المجموعة «${g.name}»؟ لن تتأثر الأطباق المطبق عليها سابقاً.`)) run(async () => { data.optionGroups.splice(gi, 1); await saveGroups(data.optionGroups); }, 'تم الحذف'); } }, 'حذف المجموعة')));
   };
   return h('div', { class: 'form' },
     h('div', { class: 'head' }, h('h2', {}, 'الإضافات والخيارات'), h('div', { class: 'actions' },
-      h('button', { class: 'btn', type: 'button', onclick: () => run(async () => {
+      h('button', { class: 'btn', type: 'button', onclick: () => {
+        // إضافة محلية ثم يُحفظ الاسم تلقائياً عند التعديل
         data.optionGroups.push({ id: 'og' + Date.now().toString(36), name: 'مجموعة جديدة', type: 'one', choices: [{ id: 'c' + Date.now().toString(36), name: '', price: 0 }] });
-        await saveGroups(data.optionGroups);
-      }, 'أضف مجموعة ثم طبقها على الأطباق') }, '+ مجموعة جديدة'))),
+        draw();
+      } }, '+ مجموعة جديدة'))),
     h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'مكتبة مشتركة: أنشئ المجموعات (الحجم، الصوص، الزيادات…) ثم اضغط «تطبيق على أطباق» لإضافتها لأطباق مختارة. كل تعديل يُحفظ تلقائياً، ويمكنك بعده تعديل النسخة داخل كل طبق من نموذج الطبق.'),
     data.optionGroups.length ? data.optionGroups.map(groupCard) : h('p', { class: 'empty' }, 'لا توجد مجموعات بعد — أضف أول مجموعة.'));
 }
