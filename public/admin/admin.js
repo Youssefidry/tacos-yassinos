@@ -232,7 +232,7 @@ function showLogin() {
 }
 
 /* ---------- shell ---------- */
-const TABS = [['overview', 'نظرة عامة'], ['orders', 'الطلبات'], ['stats', 'الإحصائيات'], ['dishes', 'الأطباق'], ['offers', 'العروض والأكثر طلباً'], ['categories', 'الفئات'], ['qr', 'رموز QR'], ['look', 'المظهر'], ['settings', 'الإعدادات']];
+const TABS = [['overview', 'نظرة عامة'], ['orders', 'الطلبات'], ['stats', 'الإحصائيات'], ['dishes', 'الأطباق'], ['opts', 'الإضافات والخيارات'], ['offers', 'العروض والأكثر طلباً'], ['categories', 'الفئات'], ['qr', 'رموز QR'], ['look', 'المظهر'], ['settings', 'الإعدادات']];
 function go(k) { tab = k; closeDrawer(); draw(); }
 function toggleDrawer(force) {
   const side = document.getElementById('admin-side');
@@ -257,7 +257,7 @@ function closeDrawer() {
 async function draw() {
   if (!data) return;
   document.body.classList.remove('drawer-open');
-  const view = { overview: vOverview, orders: vOrders, stats: vStats, dishes: vDishes, offers: vOffers, categories: vCategories, qr: vQr, look: vLook, settings: vSettings }[tab];
+  const view = { overview: vOverview, orders: vOrders, stats: vStats, dishes: vDishes, opts: vOpts, offers: vOffers, categories: vCategories, qr: vQr, look: vLook, settings: vSettings }[tab];
   const content = view();
   const nav = TABS.map(([k, n]) => {
     const b = h('button', { class: 'nav', 'aria-current': tab === k ? 'page' : null, onclick: () => go(k) }, n);
@@ -623,6 +623,83 @@ function vCategories() {
       nn.addEventListener && nn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }))),
     h('section', { class: 'card', style: 'max-width:1000px' }, rows.length ? rows : h('p', { class: 'empty' }, 'لا توجد فئات.')),
     h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'اسم الفئة يُحفظ تلقائياً عند مغادرة الحقل. الأسهم لترتيب الظهور، عين لإخفاء/إظهار الفئة عند الزبون، و × للحذف.'));
+}
+
+/* ---------- الإضافات والخيارات (مكتبة مشتركة) ---------- */
+const usedBy = gid => data.dishes.filter(d => (d.options || []).some(g => g.id === gid)).length;
+const saveGroups = async groups => { data.optionGroups = await api('PUT', '/api/option-groups', { groups }); await draw(); };
+function vOpts() {
+  if (!Array.isArray(data.optionGroups)) data.optionGroups = [];
+  const choiceRow = (g, c, ci) => h('div', { class: 'opt-ch' },
+    h('input', { class: 'input grow', value: c.name, placeholder: 'اسم الخيار', maxlength: '40', 'aria-label': 'اسم الخيار',
+      onchange: e => run(async () => { c.name = e.target.value.trim() || c.name; await saveGroups(data.optionGroups); }) }),
+    h('input', { class: 'input', type: 'number', min: '0', step: '0.5', value: c.price || 0, style: 'max-width:110px', 'aria-label': 'ثمن إضافي للخيار',
+      onchange: e => run(async () => { c.price = Number(e.target.value) || 0; await saveGroups(data.optionGroups); }) }),
+    h('button', { class: 'mini', type: 'button', 'aria-label': 'حذف الخيار ' + c.name, title: 'حذف',
+      onclick: () => run(async () => { g.choices.splice(ci, 1); if (!g.choices.length) data.optionGroups.splice(data.optionGroups.indexOf(g), 1); await saveGroups(data.optionGroups); }) }, '×'));
+  const groupCard = (g, gi) => {
+    const n = usedBy(g.id);
+    return h('section', { class: 'card pad form' },
+      h('div', { class: 'row-inline', style: 'flex-wrap:wrap' },
+        h('input', { class: 'input grow', value: g.name, maxlength: '40', 'aria-label': 'اسم المجموعة', style: 'max-width:220px;font-weight:800',
+          onchange: e => run(async () => { g.name = e.target.value.trim() || g.name; await saveGroups(data.optionGroups); }) }),
+        h('select', { class: 'input', style: 'max-width:180px', 'aria-label': 'نوع المجموعة',
+          onchange: e => run(async () => { g.type = e.target.value; await saveGroups(data.optionGroups); }) },
+          h('option', { value: 'one', selected: g.type !== 'many' }, 'اختيار واحد'),
+          h('option', { value: 'many', selected: g.type === 'many' }, 'متعدد (زيادات)'))),
+      h('div', { class: 'form', style: 'gap:8px' }, g.choices.map((c, ci) => choiceRow(g, c, ci))),
+      h('div', { class: 'row-inline', style: 'flex-wrap:wrap' },
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => {
+          g.choices.push({ id: 'c' + Date.now().toString(36), name: '', price: 0 });
+          await saveGroups(data.optionGroups);
+        }) }, '+ خيار'),
+        h('span', { class: 'muted', style: 'font-size:13px' }, n ? `مطبقة على ${n} ${n === 1 ? 'طبق' : 'أطباق'}` : 'غير مطبقة على أي طبق'),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => applyModal(g) }, '⚙ تطبيق على أطباق'),
+        h('button', { class: 'btn ghost danger', type: 'button', onclick: () => { if (confirm(`حذف المجموعة «${g.name}»؟ لن تتأثر الأطباق المطبق عليها سابقاً.`)) run(async () => { data.optionGroups.splice(gi, 1); await saveGroups(data.optionGroups); }, 'تم الحذف'); } }, 'حذف المجموعة')));
+  };
+  return h('div', { class: 'form' },
+    h('div', { class: 'head' }, h('h2', {}, 'الإضافات والخيارات'), h('div', { class: 'actions' },
+      h('button', { class: 'btn', type: 'button', onclick: () => run(async () => {
+        data.optionGroups.push({ id: 'og' + Date.now().toString(36), name: 'مجموعة جديدة', type: 'one', choices: [{ id: 'c' + Date.now().toString(36), name: '', price: 0 }] });
+        await saveGroups(data.optionGroups);
+      }, 'أضف مجموعة ثم طبقها على الأطباق') }, '+ مجموعة جديدة'))),
+    h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'مكتبة مشتركة: أنشئ المجموعات (الحجم، الصوص، الزيادات…) ثم اضغط «تطبيق على أطباق» لإضافتها لأطباق مختارة. كل تعديل يُحفظ تلقائياً، ويمكنك بعده تعديل النسخة داخل كل طبق من نموذج الطبق.'),
+    data.optionGroups.length ? data.optionGroups.map(groupCard) : h('p', { class: 'empty' }, 'لا توجد مجموعات بعد — أضف أول مجموعة.'));
+}
+function applyModal(g) {
+  const ov = h('div', { class: 'modal-overlay', onclick: e => { if (e.target === ov) close(); } });
+  const close = () => ov.remove();
+  const boxes = data.dishes.map(d => {
+    const has = (d.options || []).some(x => x.id === g.id);
+    const bx = h('input', { type: 'checkbox', checked: has });
+    return { d, bx, has };
+  });
+  const list = h('div', { class: 'form', style: 'gap:8px' }, boxes.map(({ d, bx }) =>
+    h('label', { class: 'chk', style: 'gap:10px' }, bx, d.name)));
+  const modal = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
+    h('div', { class: 'modal-head' }, h('h3', {}, 'تطبيق «' + g.name + '» على الأطباق'),
+      h('button', { class: 'mini', 'aria-label': 'إغلاق', onclick: close }, '✕')),
+    h('div', { class: 'modal-body form' },
+      h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'ضع علامة على الأطباق التي تريد أن تظهر فيها هذه المجموعة. إلغاء العلامة يزيلها من الطبق.'),
+      list,
+      h('div', { class: 'row-inline' }, h('button', { class: 'btn', onclick: async () => {
+        close();
+        await run(async () => {
+          for (const { d, bx, has } of boxes) {
+            const want = bx.checked;
+            if (want === has) continue;
+            const opts = (d.options || []).filter(x => x.id !== g.id && x.name !== g.name);
+            if (want) opts.push(JSON.parse(JSON.stringify(g)));
+            await api('PUT', '/api/dishes/' + d.id, {
+              name: d.name, desc: d.desc, price: d.price, category: d.category, image: d.image,
+              available: d.available, ingredients: d.ingredients || [], oldPrice: d.oldPrice, bestSeller: d.bestSeller, options: opts
+            });
+          }
+          await reload(); await draw();
+        }, 'تم التطبيق');
+      } }, 'تطبيق'), h('button', { class: 'btn ghost', onclick: close }, 'إلغاء'))));
+  ov.append(modal);
+  document.body.append(ov);
 }
 
 /* ---------- offers & best-sellers ---------- */

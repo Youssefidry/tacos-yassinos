@@ -179,6 +179,20 @@ function cleanOptions(v) {
     })).filter(c => c.name)
   })).filter(g => g.choices.length);
 }
+// مكتبة مجموعات الخيارات المشتركة (تُطبق على الأطباق من تبويب الإضافات)
+const cleanOptionGroups = v => {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, 12).map((g, gi) => ({
+    id: str(g.id, 30) || ('og' + (gi + 1)),
+    name: str(g.name, 40) || 'مجموعة',
+    type: g.type === 'many' ? 'many' : 'one',
+    choices: (Array.isArray(g.choices) ? g.choices : []).slice(0, 12).map((c, ci) => ({
+      id: str(c.id, 30) || ('c' + (gi + 1) + '_' + (ci + 1)),
+      name: str(c.name, 40),
+      price: Math.min(200, num(c.price))
+    })).filter(c => c.name)
+  })).filter(g => g.name && g.choices.length);
+};
 // الدوام التلقائي: يدعم الإغلاق بعد منتصف الليل
 const timeMin = s => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(s || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 function shopIsOpen(s) {
@@ -431,6 +445,12 @@ async function api(req, env, url) {
   const menu = await getMenu(env);
 
   if (method === 'GET' && p === '/api/admin/menu') return json(200, menu);
+  if (method === 'PUT' && p === '/api/option-groups') {
+    const b = await readBody(req);
+    menu.optionGroups = cleanOptionGroups(b && b.groups);
+    await saveMenu(env, menu);
+    return json(200, menu.optionGroups);
+  }
 
   if (method === 'GET' && p === '/api/backup') {
     const orders = await listOrders(env);

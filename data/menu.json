@@ -99,7 +99,79 @@
       "available": true,
       "oldPrice": 25,
       "bestSeller": true,
-      "options": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ],
       "ingredients": []
     },
     {
@@ -112,7 +184,79 @@
       "available": true,
       "oldPrice": 28,
       "bestSeller": true,
-      "options": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ],
       "ingredients": []
     },
     {
@@ -125,7 +269,79 @@
       "available": true,
       "oldPrice": 22,
       "bestSeller": true,
-      "options": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ],
       "ingredients": []
     },
     {
@@ -138,7 +354,79 @@
       "available": true,
       "oldPrice": 0,
       "bestSeller": false,
-      "options": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ],
       "ingredients": []
     },
     {
@@ -149,7 +437,80 @@
       "category": "c1",
       "image": "/uploads/1bd1e52b8f512814.jpg",
       "available": true,
-      "ingredients": []
+      "ingredients": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "dbd08006a0a",
@@ -161,7 +522,79 @@
       "available": true,
       "oldPrice": 0,
       "bestSeller": false,
-      "options": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ],
       "ingredients": []
     },
     {
@@ -172,7 +605,80 @@
       "category": "c2",
       "image": "/uploads/19777e648e35cb54.jpg",
       "available": true,
-      "ingredients": []
+      "ingredients": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "da88dcd551b",
@@ -182,7 +688,80 @@
       "category": "c2",
       "image": "/uploads/876d70f1db33b45f.jpg",
       "available": true,
-      "ingredients": []
+      "ingredients": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "dc53dbb5b1d",
@@ -192,7 +771,153 @@
       "category": "c1",
       "image": "/uploads/5a81b5d47c6637aa.jpg",
       "available": true,
-      "ingredients": []
+      "ingredients": [],
+      "options": [
+        {
+          "id": "og-size",
+          "name": "الحجم",
+          "type": "one",
+          "choices": [
+            {
+              "id": "sz-n",
+              "name": "Normal",
+              "price": 0
+            },
+            {
+              "id": "sz-xl",
+              "name": "XL نازل",
+              "price": 15
+            }
+          ]
+        },
+        {
+          "id": "og-sauce",
+          "name": "الصوص",
+          "type": "one",
+          "choices": [
+            {
+              "id": "s-harissa",
+              "name": "Harissa",
+              "price": 0
+            },
+            {
+              "id": "s-blanche",
+              "name": "Blanche",
+              "price": 0
+            },
+            {
+              "id": "s-samourai",
+              "name": "Samouraï",
+              "price": 0
+            },
+            {
+              "id": "s-biggy",
+              "name": "Biggy",
+              "price": 0
+            },
+            {
+              "id": "s-alg",
+              "name": "Algérienne",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "id": "og-extra",
+          "name": "الزيادات",
+          "type": "many",
+          "choices": [
+            {
+              "id": "e-cheese",
+              "name": "فرماج زائد",
+              "price": 5
+            },
+            {
+              "id": "e-krib",
+              "name": "قريب نازل",
+              "price": 5
+            },
+            {
+              "id": "e-drink",
+              "name": "مشروب (Canette)",
+              "price": 8
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "optionGroups": [
+    {
+      "id": "og-size",
+      "name": "الحجم",
+      "type": "one",
+      "choices": [
+        {
+          "id": "sz-n",
+          "name": "Normal",
+          "price": 0
+        },
+        {
+          "id": "sz-xl",
+          "name": "XL نازل",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "og-sauce",
+      "name": "الصوص",
+      "type": "one",
+      "choices": [
+        {
+          "id": "s-harissa",
+          "name": "Harissa",
+          "price": 0
+        },
+        {
+          "id": "s-blanche",
+          "name": "Blanche",
+          "price": 0
+        },
+        {
+          "id": "s-samourai",
+          "name": "Samouraï",
+          "price": 0
+        },
+        {
+          "id": "s-biggy",
+          "name": "Biggy",
+          "price": 0
+        },
+        {
+          "id": "s-alg",
+          "name": "Algérienne",
+          "price": 0
+        }
+      ]
+    },
+    {
+      "id": "og-extra",
+      "name": "الزيادات",
+      "type": "many",
+      "choices": [
+        {
+          "id": "e-cheese",
+          "name": "فرماج زائد",
+          "price": 5
+        },
+        {
+          "id": "e-krib",
+          "name": "قريب نازل",
+          "price": 5
+        },
+        {
+          "id": "e-drink",
+          "name": "مشروب (Canette)",
+          "price": 8
+        }
+      ]
     }
   ]
 }

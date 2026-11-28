@@ -106,6 +106,20 @@ function cleanOptions(v) {
     })).filter(c => c.name)
   })).filter(g => g.choices.length);
 }
+// مكتبة مجموعات الخيارات المشتركة (تُطبق على الأطباق من تبويب الإضافات)
+const cleanOptionGroups = v => {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, 12).map((g, gi) => ({
+    id: str(g.id, 30) || ('og' + (gi + 1)),
+    name: str(g.name, 40) || 'مجموعة',
+    type: g.type === 'many' ? 'many' : 'one',
+    choices: (Array.isArray(g.choices) ? g.choices : []).slice(0, 12).map((c, ci) => ({
+      id: str(c.id, 30) || ('c' + (gi + 1) + '_' + (ci + 1)),
+      name: str(c.name, 40),
+      price: Math.min(200, num(c.price))
+    })).filter(c => c.name)
+  })).filter(g => g.name && g.choices.length);
+};
 // الدوام التلقائي: يدعم الإغلاق بعد منتصف الليل
 const timeMin = s => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(s || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 function shopIsOpen(s) {
@@ -304,6 +318,12 @@ async function api(req, res, url) {
   if (!isAdmin(req)) throw new HttpError(401, 'غير مصرح');
   const menu = loadMenu();
   if (m === 'GET' && p === '/api/admin/menu') return send(res, 200, menu);
+  if (m === 'PUT' && p === '/api/option-groups') {
+    const b = await body(req);
+    menu.optionGroups = cleanOptionGroups(b && b.groups);
+    writeJSON('menu.json', menu);
+    return send(res, 200, menu.optionGroups);
+  }
   if (m === 'GET' && p === '/api/backup') return send(res, 200, {
     app: 'digital-menu', version: 2, exportedAt: new Date().toISOString(),
     menu, orders: readJSON('orders.json', []), archived: readJSON('orders-archive.json', []).length
@@ -312,7 +332,7 @@ async function api(req, res, url) {
     const b = await body(req);
     if (!b || typeof b !== 'object' || !b.menu || !Array.isArray(b.menu.dishes) || !Array.isArray(b.menu.categories)) throw new HttpError(400, 'ملف النسخة الاحتياطية غير صالح');
     const settings = { ...(loadMenu().settings || {}), ...(b.menu.settings || {}) };
-    writeJSON('menu.json', { settings, categories: b.menu.categories, dishes: b.menu.dishes });
+    writeJSON('menu.json', { settings, categories: b.menu.categories, dishes: b.menu.dishes, optionGroups: Array.isArray(b.menu.optionGroups) ? cleanOptionGroups(b.menu.optionGroups) : [] });
     if (Array.isArray(b.orders)) writeJSON('orders.json', b.orders.slice(-1000));
     cleanUploads();
     return send(res, 200, { ok: true, dishes: b.menu.dishes.length, orders: Array.isArray(b.orders) ? b.orders.length : 0 });
