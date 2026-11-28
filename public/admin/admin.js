@@ -507,15 +507,24 @@ function openDishForm(d) {
   });
   pick.addEventListener('click', () => file.click());
   const fileRow = h('div', { class: 'file-row' }, pick, file, fileHint);
-  // محرر خيارات الطبق (الحجم، الصوص، الزيادات...)
+  // محرر خيارات الطبق (الحجم، الصوص، الزيادات...) — تُحفظ تلقائياً بدون زر
   if (!Array.isArray(d.options)) d.options = [];
   const optWrap = h('div', { class: 'opt-groups' });
+  let saveT = null;
+  const scheduleSave = () => {
+    if (!d.id) return; // الطبق الجديد يُحفظ مع النموذج
+    clearTimeout(saveT);
+    saveT = setTimeout(() => run(async () => {
+      await api('PUT', '/api/dishes/' + d.id, payload());
+      await reload();
+    }), 500);
+  };
   const drawGroups = () => {
     optWrap.replaceChildren(...(d.options || []).map((g, gi) => {
       const chs = h('div', { class: 'opt-choices' }, g.choices.map((c, ci) => h('div', { class: 'opt-ch' },
         h('input', { class: 'input grow', value: c.name, placeholder: 'اسم الخيار', maxlength: '40', 'aria-label': 'اسم الخيار', oninput: e => { c.name = e.target.value; } }),
         h('input', { class: 'input', type: 'number', min: '0', step: '0.5', value: c.price || 0, style: 'max-width:110px', 'aria-label': 'ثمن إضافي للخيار', oninput: e => { c.price = Number(e.target.value) || 0; } }),
-        h('button', { class: 'mini', type: 'button', 'aria-label': 'حذف الخيار', onclick: () => { g.choices.splice(ci, 1); drawGroups(); } }, '×'))));
+        h('button', { class: 'mini', type: 'button', 'aria-label': 'حذف الخيار', onclick: () => { g.choices.splice(ci, 1); drawGroups(); scheduleSave(); } }, '×'))));
       return h('div', { class: 'opt-grp' },
         h('div', { class: 'row-inline' },
           h('input', { class: 'input grow', value: g.name, placeholder: 'اسم المجموعة (الحجم، الصوص…)', maxlength: '40', 'aria-label': 'اسم مجموعة الخيارات', oninput: e => { g.name = e.target.value; } }),
@@ -524,13 +533,16 @@ function openDishForm(d) {
             h('option', { value: 'many', selected: g.type === 'many' }, 'متعدد (زيادات)'))),
         chs,
         h('div', { class: 'row-inline' },
-          h('button', { class: 'btn ghost', type: 'button', onclick: () => { g.choices.push({ id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 100), name: '', price: 0 }); drawGroups(); } }, '+ خيار'),
-          h('button', { class: 'btn ghost danger', type: 'button', onclick: () => { d.options.splice(gi, 1); drawGroups(); } }, 'حذف المجموعة')));
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => { g.choices.push({ id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 100), name: '', price: 0 }); drawGroups(); scheduleSave(); } }, '+ خيار'),
+          h('button', { class: 'btn ghost danger', type: 'button', onclick: () => { d.options.splice(gi, 1); drawGroups(); scheduleSave(); } }, 'حذف المجموعة')));
     }), h('button', { class: 'btn ghost', type: 'button', onclick: () => {
       d.options.push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 100), name: '', type: 'one', choices: [{ id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 100), name: '', price: 0 }] });
-      drawGroups();
+      drawGroups(); scheduleSave();
     } }, '+ إضافة مجموعة خيارات'));
   };
+  // حفظ تلقائي عند مغادرة أي حقل خيارات
+  optWrap.addEventListener('change', () => scheduleSave());
+  optWrap.addEventListener('focusout', e => { if (e.target.tagName === 'INPUT') scheduleSave(); });
   drawGroups();
   const payload = () => ({ name: name.value, desc: desc.value, price: price.value, category: cat.value, image: d.image, available: av.checked, oldPrice: oldPrice.value, bestSeller: best.checked, options: d.options, ingredients: ing.value.split(/[,،]/).map(s => s.trim()).filter(Boolean) });
   const save = async (dup) => {
@@ -550,7 +562,7 @@ function openDishForm(d) {
     field('المكونات', ing),
     h('label', { class: 'chk' }, av, 'متوفر حاليا'),
     h('div', { class: 'lbl' }, 'خيارات الطبق (اختياري — الحجم، الصوص، الزيادات…)', optWrap,
-      h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:12.5px;font-weight:400' }, 'مجموعة «اختيار واحد» مثل الحجم والصوص، ومجموعة «متعدد» للزيادات. الثمن الإضافي يُضاف على سعر الطبق.')));
+      h('p', { class: 'muted', style: 'margin:4px 0 0;font-size:12.5px;font-weight:400' }, 'مجموعة «اختيار واحد» مثل الحجم والصوص، ومجموعة «متعدد» للزيادات. الثمن الإضافي يُضاف على سعر الطبق. الخيارات تُحفظ تلقائياً بمجرد مغادرة الحقل.')));
   const foot = h('div', { class: 'modal-foot' },
     h('button', { class: 'btn dark', type: 'button', onclick: () => run(async () => { await save(false); await finish('تم الحفظ'); }) }, d.id ? 'حفظ التغييرات' : 'إضافة الطبق'),
     h('button', { class: 'btn ghost', type: 'button', onclick: closeDishForm }, 'إلغاء'),
