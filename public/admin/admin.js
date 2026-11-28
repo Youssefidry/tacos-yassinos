@@ -884,8 +884,7 @@ function vSettings() {
         const b = {}; for (const k in F) b[k] = F[k].type === 'checkbox' ? F[k].checked : F[k].value;
         await api('PUT', '/api/settings', b); await reload(); await draw();
       }, 'تم الحفظ') }, 'حفظ'))),
-    logoCard(),
-    iconCard(),
+    h('div', { class: 'icon-grid' }, logoCard(), iconCard()),
     h('section', { class: 'card pad grid2' }, txt('name', 'اسم المطعم'), txt('tagline', 'العبارة التعريفية'), txt('currency', 'العملة'), txt('phone', 'رقم الهاتف'), txt('whatsapp', 'واتساب', 'رقم الهاتف أو رابط wa.me'), txt('instagram', 'إنستغرام', '@اسم_المستخدم أو الرابط'), txt('facebook', 'فيسبوك', 'اسم الصفحة أو الرابط'), txt('hours', 'ساعات العمل'), txt('address', 'العنوان'), txt('languages', 'اللغات'), txt('orderNote', 'ملاحظة تظهر في صفحة الطلب')),
     h('section', { class: 'card pad grid2' },
       num('deliveryFee', 'رسوم التوصيل'), num('minOrder', 'الحد الأدنى للتوصيل'),

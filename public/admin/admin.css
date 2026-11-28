@@ -587,3 +587,7 @@ body.od-open{overflow:hidden}
   .crow.tidy{grid-template-columns:minmax(120px,1fr) auto;row-gap:8px}
   .crow.tidy .crow-acts{grid-column:1/-1;justify-content:flex-end}
 }
+
+/* صورة المطعم + أيقونة الموقع جنباً إلى جنب */
+.icon-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+@media(max-width:860px){.icon-grid{grid-template-columns:1fr}}
