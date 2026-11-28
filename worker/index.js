@@ -448,6 +448,12 @@ async function api(req, env, url) {
   if (method === 'PUT' && p === '/api/option-groups') {
     const b = await readBody(req);
     menu.optionGroups = cleanOptionGroups(b && b.groups);
+    // مزامنة تعديلات المكتبة (وحذفها) إلى كل الأطباق المطبق عليها — حتى تظهر عند الزبون فوراً
+    const byId = new Map(menu.optionGroups.map(g => [g.id, g]));
+    for (const d of menu.dishes) {
+      if (!Array.isArray(d.options) || !d.options.length) continue;
+      d.options = d.options.map(g => byId.get(g.id) ? JSON.parse(JSON.stringify(byId.get(g.id))) : g).filter(g => byId.has(g.id));
+    }
     await saveMenu(env, menu);
     return json(200, menu.optionGroups);
   }

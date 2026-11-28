@@ -677,7 +677,7 @@ function vOpts() {
         } }, '+ خيار'),
         h('span', { class: 'muted', style: 'font-size:13px' }, n ? `مطبقة على ${n} ${n === 1 ? 'طبق' : 'أطباق'}` : 'غير مطبقة على أي طبق'),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => applyModal(g) }, '⚙ تطبيق على أطباق'),
-        h('button', { class: 'btn ghost danger', type: 'button', onclick: () => { if (confirm(`حذف المجموعة «${g.name}»؟ لن تتأثر الأطباق المطبق عليها سابقاً.`)) run(async () => { data.optionGroups.splice(gi, 1); await saveGroups(data.optionGroups); }, 'تم الحذف'); } }, 'حذف المجموعة')));
+        h('button', { class: 'btn ghost danger', type: 'button', onclick: () => { if (confirm(`حذف المجموعة «${g.name}»؟ سيتم حذفها أيضاً من كل الأطباق المطبق عليها.`)) run(async () => { data.optionGroups.splice(gi, 1); await saveGroups(data.optionGroups, 'تم الحذف من المكتبة ومن الأطباق'); }); } }, 'حذف المجموعة')));
   };
   return h('div', { class: 'form' },
     h('div', { class: 'head' }, h('h2', {}, 'الإضافات والخيارات'), h('div', { class: 'actions' },
@@ -686,7 +686,7 @@ function vOpts() {
         data.optionGroups.push({ id: 'og' + Date.now().toString(36), name: 'مجموعة جديدة', type: 'one', choices: [{ id: 'c' + Date.now().toString(36), name: '', price: 0 }] });
         draw();
       } }, '+ مجموعة جديدة'))),
-    h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'مكتبة مشتركة: أنشئ المجموعات (الحجم، الصوص، الزيادات…) ثم اضغط «تطبيق على أطباق» لإضافتها لأطباق مختارة. كل تعديل يُحفظ تلقائياً، ويمكنك بعده تعديل النسخة داخل كل طبق من نموذج الطبق.'),
+    h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'مكتبة مشتركة: أنشئ المجموعات (الحجم، الصوص، الزيادات…) ثم اضغط «تطبيق على أطباق» لإضافتها لأطباق مختارة. أي تعديل هنا يُحفظ تلقائياً ويُحدّث فوراً كل طبق مطبق عليه — ويظهر عند الزبون لحظياً.'),
     data.optionGroups.length ? data.optionGroups.map(groupCard) : h('p', { class: 'empty' }, 'لا توجد مجموعات بعد — أضف أول مجموعة.'));
 }
 function applyModal(g) {
