@@ -479,6 +479,14 @@ function manifest() {
   };
 }
 
+// استرجاع كلمة المرور المنسية: node server.js --reset-password
+// يحذف ملف كلمة المرور فتعود الافتراضية admin123 (ثم غيّرها من اللوحة)
+if (process.argv.includes('--reset-password') || process.argv.includes('-rp')) {
+  try { fs.unlinkSync(path.join(__dirname, 'data', 'auth.json')); console.log('✓ تم حذف كلمة المرور القديمة.'); } catch {}
+  console.log('✓ سجّل الآن بكلمة المرور الافتراضية: admin123 — ثم غيّرها من: الإعدادات ← كلمة مرور الأدمن');
+  process.exit(0);
+}
+
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://localhost');
