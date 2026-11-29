@@ -1391,6 +1391,8 @@ function exportCSV(list) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 window.addEventListener('resize', () => { if (window.innerWidth > 900) closeDrawer(); });
 (async () => {
+  // أيقونة الموقع تُطبق من لحظة فتح اللوحة (حتى قبل تسجيل الدخول) من الواجهة العامة
+  try { const j = await (await fetch('/api/menu', { cache: 'no-store' })).json(); applySiteIcon(j.settings); } catch {}
   if (!token()) return showLogin();
   try { await start(); } catch { /* api() shows the login screen */ }
 })();
